@@ -38,12 +38,10 @@
 #define F_CPU 16000000UL
 #include <util/delay.h>
 
-int main() {
-    // CLKCTRL is protected, so we need to write to CPU_CCP (10.3.5)
-    uint8_t bitset = CLKCTRL.MCLKCTRLB & ~(0x1 << 0);
-    CPU_CCP = CCP_IOREG_gc;
-    CLKCTRL.MCLKCTRLB = bitset;
+void clock_setup();
 
+int main() {
+    clock_setup();
     uart_init(F_CPU, 9600);
 
     while (1) {
@@ -52,4 +50,14 @@ int main() {
     }
     
     return 0;
+}
+
+/**
+ * @brief Disable the main clock prescaler
+ */
+void clock_setup() {
+    // CLKCTRLB is protected, so we need to write to CPU_CCP (10.3.5)
+    uint8_t bitset = CLKCTRL.MCLKCTRLB & ~(0x1 << 0);
+    CPU_CCP = CCP_IOREG_gc;
+    CLKCTRL.MCLKCTRLB = bitset;
 }
