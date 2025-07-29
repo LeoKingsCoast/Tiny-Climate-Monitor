@@ -23,12 +23,14 @@
  *
  **************************************************************************/
 
+#include "uart.h"
+
 #include <stdint.h>
 #include <avr/io.h>
 
 /*
 * CPU Frequency: 16MHz. Default should be apparently 20MHz, not sure why my 
-* device is set to 16 since I didn't alter the fuse. Relevant sections:
+* device is set to 16, since I didn't alter the fuse. Relevant sections:
 *
 * - 6.10.4.3 Oscillator Configuration (OSCCFG fuse)
 * - 10.5.2 Main Clock Control B (MCLKCTRLB)
@@ -37,17 +39,15 @@
 #include <util/delay.h>
 
 int main() {
-    // Alternatives:
-	// _PROTECTED_WRITE(CLKCTRL_MCLKCTRLB, 0);
-    // CLKCTRL.MCLKCTRLB = 0 << CLKCTRL_PEN_bp;
+    // CLKCTRL is protected, so we need to write to CPU_CCP (10.3.5)
     uint8_t bitset = CLKCTRL.MCLKCTRLB & ~(0x1 << 0);
     CPU_CCP = CCP_IOREG_gc;
     CLKCTRL.MCLKCTRLB = bitset;
 
-    PORTA.DIR |= (1 << 7);
+    uart_init(F_CPU, 9600);
 
     while (1) {
-        PORTA.OUT ^= (1 << 7);
+        uart_send_c('c');
         _delay_ms(1000);
     }
     

@@ -2,7 +2,7 @@ BIN := wstation
 MCU := attiny202
 PROG_PORT := /dev/ttyUSB0
 
-SOURCES := main.c
+SOURCES := main.c uart.c
 BUILD_DIR := build
 
 CC := avr-gcc
