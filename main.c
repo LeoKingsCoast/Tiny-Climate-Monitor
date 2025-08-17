@@ -26,7 +26,9 @@
 #include "uart.h"
 
 #include <stdint.h>
+#include <string.h>
 #include <avr/io.h>
+#include <avr/interrupt.h>
 
 /*
 * CPU Frequency: 16MHz. Default should be apparently 20MHz, not sure why my 
@@ -44,9 +46,12 @@ int main() {
     clock_setup();
     uart_init(F_CPU, 9600);
 
+    const char* str = "hello\n\r";
+
+    sei();
     while (1) {
-        uart_send_c('c');
-        _delay_ms(1000);
+        uart_send_n(str, 15);
+        _delay_ms(500);
     }
     
     return 0;
