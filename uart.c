@@ -48,6 +48,7 @@ void uart_init(uint32_t f_clk_per, uint32_t baud_rate) {
     USART0_CTRLB = ~(0x00 << 1);
 
     USART0_CTRLA |= (1 << 6); // Enable transmit complete interrupt
+    USART0_CTRLA |= (1 << 7); // Enable transmit complete interrupt
 
     sei();
 }
@@ -95,4 +96,9 @@ ISR(USART0_TXC_vect) {
             tx_tail = 0;
     }
     USART0_STATUS |= (1 << 6); // clear TXCIF flag
+}
+
+ISR(USART0_RXC_vect) {
+    char ch = uart_read_c();
+    uart_send_c(ch);
 }

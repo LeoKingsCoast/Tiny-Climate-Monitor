@@ -51,7 +51,7 @@ int main() {
     sei();
     while (1) {
         uart_send_n(str, 15);
-        _delay_ms(500);
+        _delay_ms(2000);
     }
     
     return 0;
