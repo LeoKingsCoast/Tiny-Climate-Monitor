@@ -51,7 +51,7 @@ int main() {
     sei();
     while (1) {
         uart_send_n(str, 15);
-        _delay_ms(2000);
+        _delay_ms(1000);
     }
     
     return 0;
@@ -62,7 +62,7 @@ int main() {
  */
 void clock_setup() {
     // CLKCTRLB is protected, so we need to write to CPU_CCP (10.3.5)
-    uint8_t bitset = CLKCTRL.MCLKCTRLB & ~(0x1 << 0);
+    uint8_t bitset = CLKCTRL.MCLKCTRLB & ~CLKCTRL_PEN_bm;
     CPU_CCP = CCP_IOREG_gc;
     CLKCTRL.MCLKCTRLB = bitset;
 }

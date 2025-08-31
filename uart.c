@@ -23,7 +23,6 @@
 static char tx_buffer[TX_BUFFER_SIZE];
 static uint8_t tx_head = 0, tx_tail = 0;
 
-
 void uart_init(uint32_t f_clk_per, uint32_t baud_rate) {
     // interrupts must be disabled during USART initialization (23.3.1)
     cli();
@@ -36,26 +35,22 @@ void uart_init(uint32_t f_clk_per, uint32_t baud_rate) {
     // 0b00000011 (Asynchronous, Parity bit disabled, 1 stop bit, 8 bit characters)
     USART0_CTRLC = 0x3;
 
-    // Set TxD and RxD pins as output and input
+    // Set TxD (6) and RxD (7) pins as output and input
     PORTA.DIR |= (1 << 6);
     PORTA.DIR &= ~(1 << 7);
 
-    USART0_CTRLB |= 
-        (1 << 7) |  // RXEN: enable rx
-        (1 << 6);   // TXEN: enable tx
+    USART0_CTRLB |= (USART_RXEN_bm | USART_TXEN_bm);
 
     // RXMODE: Needs to be 0x00 (normal speed), since we're using asynchronous
-    USART0_CTRLB = ~(0x00 << 1);
+    USART0_CTRLB = ~(0x00 << USART_RXMODE_0_bp);
 
-    USART0_CTRLA |= (1 << 6); // Enable transmit complete interrupt
-    USART0_CTRLA |= (1 << 7); // Enable transmit complete interrupt
+    USART0_CTRLA |= (USART_TXCIE_bm | USART_RXCIE_bm);
 
     sei();
 }
 
 void uart_send_c(char ch) {
-    // Read DREIF bit
-    while(!(USART0_STATUS & (1 << 5))) {} // Wait for data register to empty 
+    while(!(USART0_STATUS & USART_DREIF_bm)); // Wait for data register to empty 
     USART0_TXDATAL = ch;
 }
 
@@ -81,21 +76,20 @@ void uart_send_n(const char *buff, uint16_t len) {
 }
 
 char uart_read_c() {
-    // Read DREIF bit
     char ch = '\0';
-    if (USART0_STATUS & (1 << 7)) { // Unread data in receive buffer
+    if (USART0_STATUS & USART_RXCIF_bm) { // Unread data in receive buffer
         ch = USART0_RXDATAL;
     }
     return ch;
 }
 
 ISR(USART0_TXC_vect) {
-    if (tx_tail != tx_head) { // (DREIF) Check if data register is empty
+    if (tx_tail != tx_head) {
         uart_send_c(tx_buffer[tx_tail++]);
         if (tx_tail >= TX_BUFFER_SIZE)
             tx_tail = 0;
     }
-    USART0_STATUS |= (1 << 6); // clear TXCIF flag
+    USART0_STATUS |= USART_TXCIF_bm; // clear TXCIF flag
 }
 
 ISR(USART0_RXC_vect) {
