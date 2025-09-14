@@ -24,9 +24,12 @@
  **************************************************************************/
 
 #include "uart.h"
+#include "timer.h"
 
+#include <float.h>
 #include <stdint.h>
 #include <string.h>
+#include <stdlib.h>
 #include <avr/io.h>
 #include <avr/interrupt.h>
 
@@ -45,12 +48,25 @@ void clock_setup();
 int main() {
     clock_setup();
     uart_init(F_CPU, 9600);
+    timer_init();
 
-    const char* str = "hello\n\r";
+    char usec[16];
+    char count[8];
 
     sei();
+
+    timer_enable();
     while (1) {
-        uart_send_n(str, 15);
+        ultoa(timer_get_and_reset_usec(), usec, 10);
+        utoa(timer_get_value(), count, 10);
+
+        uart_send_n("microseconds: ", 15);
+        uart_send_n(usec, 15);
+        uart_send_n("\n\r", 15);
+        uart_send_n("count: ", 15);
+        uart_send_n(count, 15);
+        uart_send_n("\n\r", 15);
+
         _delay_ms(1000);
     }
     

@@ -1,7 +1,7 @@
 BIN := wstation
 MCU := attiny202
 
-SOURCES := main.c uart.c
+SOURCES := main.c uart.c timer.c
 BUILD_DIR := build
 
 CC := avr-gcc
