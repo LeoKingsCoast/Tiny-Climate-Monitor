@@ -3,6 +3,7 @@ MCU := attiny202
 
 SOURCES := main.c uart.c timer.c
 BUILD_DIR := build
+SOURCE_DIR := src
 
 CC := avr-gcc
 CFLAGS := -mmcu=$(MCU) -Wall -O1
@@ -10,12 +11,9 @@ CFLAGS := -mmcu=$(MCU) -Wall -O1
 HEX := $(BUILD_DIR)/$(BIN).hex
 OUT := $(BUILD_DIR)/$(BIN).out
 
-# ifndef TTY
-#   $(error TTY flashing device not provided. 'make TTY=/dev/ttyUSBn')
-# endif
+SRC_PATHS := $(addprefix $(SOURCE_DIR)/, $(SOURCES))
 
 all: $(BUILD_DIR) $(HEX)
-
 
 flash: $(BUILD_DIR) $(HEX)
 	@if [ -z "$(TTY)" ]; then \
@@ -28,8 +26,8 @@ flash: $(BUILD_DIR) $(HEX)
 $(HEX): $(OUT)
 	avr-objcopy -O ihex -j .text -j .rodata -j .data $(OUT) $(HEX)
 
-$(OUT): $(SOURCES)
-	$(CC) $(CFLAGS) $(SOURCES) -o $(OUT)
+$(OUT): $(SRC_PATHS)
+	$(CC) $(CFLAGS) $(SRC_PATHS) -o $(OUT)
 	avr-size $(OUT)
 
 $(BUILD_DIR):
