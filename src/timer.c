@@ -15,6 +15,7 @@
 static uint32_t msec = 0;
 
 void timer_init() {
+    // Peripheral Clock is 16MHz, so this gives us a capture every 1ms
     TCB0_CCMP = 16000;
 
     TCB0_CTRLA &= ~TCB_CLKSEL_gm;
@@ -52,6 +53,7 @@ uint32_t timer_millis() {
 // }
 
 uint32_t timer_get_and_reset_usec() {
+    // Peripheral Clock is 16MHz, so each count is 1/16 us
     uint32_t value = (TCB0_CNT / 16) + 1000 * msec;
     msec = 0;
     TCB0_CNT = 0;

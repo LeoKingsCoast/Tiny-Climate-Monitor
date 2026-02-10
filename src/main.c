@@ -9,22 +9,19 @@
  *
  * The Attiny202 connections are as follows:
  *
- *              ╔═══════════╗
- *              ║°          ║ 
- *      Vcc(5V)	╣(VDD) (Gnd)╠ Gnd
- *   TxD(debug) ╣(PA6) (PA3)╠ GPIO(One-wire DHT11)
- *   RxD(debug) ╣(PA7) (PA0)╠ UPDI(programming)
- *    SDA(OLED)	╣(PA1) (PA2)╠ SCL(OLED)
- *              ║           ║
- *              ╚═══════════╝
+ *              ╔═════════════╗
+ *              ║°            ║ 
+ *      Vcc(5V)	╣1(VDD) (Gnd)8╠ Gnd
+ *   TxD(debug) ╣2(PA6) (PA3)7╠ GPIO(One-wire DHT11)
+ *   RxD(debug) ╣3(PA7) (PA0)6╠ UPDI(programming)
+ *    SDA(OLED)	╣4(PA1) (PA2)5╠ SCL(OLED)
+ *              ║             ║
+ *              ╚═════════════╝
  *
  * @author Leonardo Costa
  * @date 2025-07-25
  *
  **************************************************************************/
-
-#include "uart.h"
-#include "timer.h"
 
 #include <float.h>
 #include <stdint.h>
@@ -43,42 +40,55 @@
 #define F_CPU 16000000UL
 #include <util/delay.h>
 
-void clock_setup();
+#include "uart.h"
+#include "timer.h"
+#include "dht11.h"
+
+/**
+ * @brief Disable the main clock prescaler
+ */
+inline void clock_setup() {
+    // CLKCTRLB is protected, so we need to write to CPU_CCP (10.3.5)
+    uint8_t bitset = CLKCTRL.MCLKCTRLB & ~CLKCTRL_PEN_bm;
+    CPU_CCP = CCP_IOREG_gc;
+    CLKCTRL.MCLKCTRLB = bitset;
+}
 
 int main() {
     clock_setup();
     uart_init(F_CPU, 9600);
     timer_init();
+    dht11_init();
 
-    char usec[16];
-    char count[8];
+    // char usec[16];
+    // char count[8];
+
+    int8_t temp = 0;
+    uint8_t hum = 0;
+    char temp_str[3];
+    char hum_str[3];
 
     sei();
 
     timer_enable();
-    while (1) {
-        ultoa(timer_get_and_reset_usec(), usec, 10);
-        utoa(timer_get_value(), count, 10);
 
-        uart_send_n("microseconds: ", 15);
-        uart_send_n(usec, 15);
+    while (1) {
+        dht11_read_start();
+        while (dht11_get_state() == DHT11_RUNNING);
+        dht11_get_result(&temp, &hum);
+
+        itoa(temp, temp_str, 10);
+        utoa(hum, hum_str, 10);
+
+        uart_send_n("Temperature: ", 15);
+        uart_send_n(temp_str, 15);
         uart_send_n("\n\r", 15);
-        uart_send_n("count: ", 15);
-        uart_send_n(count, 15);
+        uart_send_n("Humidity: ", 15);
+        uart_send_n(hum_str, 15);
         uart_send_n("\n\r", 15);
 
         _delay_ms(1000);
     }
     
     return 0;
-}
-
-/**
- * @brief Disable the main clock prescaler
- */
-void clock_setup() {
-    // CLKCTRLB is protected, so we need to write to CPU_CCP (10.3.5)
-    uint8_t bitset = CLKCTRL.MCLKCTRLB & ~CLKCTRL_PEN_bm;
-    CPU_CCP = CCP_IOREG_gc;
-    CLKCTRL.MCLKCTRLB = bitset;
 }

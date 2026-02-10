@@ -1,7 +1,7 @@
 BIN := wstation
 MCU := attiny202
 
-SOURCES := main.c uart.c timer.c
+SOURCES := main.c uart.c timer.c dht11.c
 BUILD_DIR := build
 SOURCE_DIR := src
 
