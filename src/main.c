@@ -14,7 +14,7 @@
  *      Vcc(5V)	╣1(VDD) (Gnd)8╠ Gnd
  *   TxD(debug) ╣2(PA6) (PA3)7╠ GPIO(One-wire DHT11)
  *   RxD(debug) ╣3(PA7) (PA0)6╠ UPDI(programming)
- *    SDA(OLED)	╣4(PA1) (PA2)5╠ SCL(OLED)
+ *    SDA(LCD)	╣4(PA1) (PA2)5╠ SCL(LCD)
  *              ║             ║
  *              ╚═════════════╝
  *
@@ -25,8 +25,6 @@
 
 #include <float.h>
 #include <stdint.h>
-#include <string.h>
-#include <stdlib.h>
 #include <avr/io.h>
 #include <avr/interrupt.h>
 
@@ -40,9 +38,9 @@
 #define F_CPU 16000000UL
 #include <util/delay.h>
 
-#include "uart.h"
 #include "timer.h"
 #include "dht11.h"
+#include "lcd.h"
 
 /**
  * @brief Disable the main clock prescaler
@@ -56,38 +54,48 @@ inline void clock_setup() {
 
 int main() {
     clock_setup();
-    uart_init(F_CPU, 9600);
+    lcd_init(2, 16);
     timer_init();
     dht11_init();
 
     // char usec[16];
     // char count[8];
 
-    int8_t temp = 0;
-    uint8_t hum = 0;
-    char temp_str[3];
-    char hum_str[3];
+    // int8_t temp = 0;
+    // uint8_t hum = 0;
+    // char temp_str[3];
+    // char hum_str[3];
 
     sei();
 
     timer_enable();
 
     while (1) {
-        dht11_read_start();
-        while (dht11_get_state() == DHT11_RUNNING);
-        dht11_get_result(&temp, &hum);
-
-        itoa(temp, temp_str, 10);
-        utoa(hum, hum_str, 10);
-
-        uart_send_n("Temperature: ", 15);
-        uart_send_n(temp_str, 15);
-        uart_send_n("\n\r", 15);
-        uart_send_n("Humidity: ", 15);
-        uart_send_n(hum_str, 15);
-        uart_send_n("\n\r", 15);
-
+        lcd_set_cursor(1, 0);
+        lcd_send(0x49, 1); // 0100'1000: Writes 'I'
         _delay_ms(1000);
+        lcd_set_cursor(0, 0);
+        lcd_send(0x48, 1); // 0100'1000: Writes 'H'
+        _delay_ms(1000);
+        lcd_set_cursor(1, 0);
+        lcd_send(0x4A, 1); // 0100'1000: Writes 'I'
+        _delay_ms(1000);
+        lcd_set_cursor(0, 0);
+        lcd_send(0x4B, 1); // 0100'1000: Writes 'H'
+        _delay_ms(1000);
+        lcd_set_cursor(1, 0);
+        lcd_send(0x4C, 1); // 0100'1000: Writes 'I'
+        _delay_ms(1000);
+        lcd_set_cursor(0, 0);
+        lcd_send(0x4D, 1); // 0100'1000: Writes 'H'
+        _delay_ms(1000);
+
+        // dht11_read_start();
+        // while (dht11_get_state() == DHT11_RUNNING);
+        // dht11_get_result(&temp, &hum);
+        //
+        // itoa(temp, temp_str, 10);
+        // utoa(hum, hum_str, 10);
     }
     
     return 0;
