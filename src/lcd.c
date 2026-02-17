@@ -4,6 +4,7 @@
 #include <avr/io.h>
 #include <stdint.h>
 #include <util/delay.h>
+#include <ctype.h>
 
 #define SCL_FREQ 800000UL
 #define i2c_BAUD_RATE (((F_CPU / SCL_FREQ) - 10) / 2);
@@ -122,8 +123,6 @@ void lcd_init(uint8_t lines, uint8_t columns) {
 
     lcd_send(0x06, 0); // 0000'0110: Sets cursor incrementation after each write
 
-    lcd_send(0x49, 1); // 0100'1000: Writes 'H'
-
     lcd_send(0x02, 0); // 0000'0010: Set cursor to position 0 (home)
     _delay_us(2000);   // Home command takes a long time
 }
@@ -136,4 +135,9 @@ void lcd_set_cursor(uint8_t line, uint8_t col) {
 
     // 1xxx'xxxx: Sets DDRAM Address
     lcd_send(0x80 | ddram_address, 0);
+}
+
+void lcd_print(const char* s) {
+    while(*s != '\0')
+        lcd_send(*s++, 1);
 }

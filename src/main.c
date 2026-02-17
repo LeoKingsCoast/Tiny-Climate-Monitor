@@ -25,6 +25,7 @@
 
 #include <float.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <avr/io.h>
 #include <avr/interrupt.h>
 
@@ -58,44 +59,33 @@ int main() {
     timer_init();
     dht11_init();
 
-    // char usec[16];
-    // char count[8];
-
-    // int8_t temp = 0;
-    // uint8_t hum = 0;
-    // char temp_str[3];
-    // char hum_str[3];
+    int8_t temp = 0;
+    uint8_t hum = 0;
+    char temp_str[3];
+    char hum_str[3];
 
     sei();
 
     timer_enable();
 
     while (1) {
-        lcd_set_cursor(1, 0);
-        lcd_send(0x49, 1); // 0100'1000: Writes 'I'
-        _delay_ms(1000);
-        lcd_set_cursor(0, 0);
-        lcd_send(0x48, 1); // 0100'1000: Writes 'H'
-        _delay_ms(1000);
-        lcd_set_cursor(1, 0);
-        lcd_send(0x4A, 1); // 0100'1000: Writes 'I'
-        _delay_ms(1000);
-        lcd_set_cursor(0, 0);
-        lcd_send(0x4B, 1); // 0100'1000: Writes 'H'
-        _delay_ms(1000);
-        lcd_set_cursor(1, 0);
-        lcd_send(0x4C, 1); // 0100'1000: Writes 'I'
-        _delay_ms(1000);
-        lcd_set_cursor(0, 0);
-        lcd_send(0x4D, 1); // 0100'1000: Writes 'H'
-        _delay_ms(1000);
 
-        // dht11_read_start();
-        // while (dht11_get_state() == DHT11_RUNNING);
-        // dht11_get_result(&temp, &hum);
-        //
-        // itoa(temp, temp_str, 10);
-        // utoa(hum, hum_str, 10);
+        dht11_read_start();
+        while (dht11_get_state() == DHT11_RUNNING);
+        dht11_get_result(&temp, &hum);
+
+        itoa(temp, temp_str, 10);
+        utoa(hum, hum_str, 10);
+
+        lcd_set_cursor(0, 0);
+        lcd_print("Temp: ");
+        lcd_print(temp_str);
+        lcd_print((char[]) { 0xDF, 'C', '\0' });
+        lcd_set_cursor(1, 0);
+        lcd_print("Hum:  ");
+        lcd_print(hum_str);
+        lcd_print(" %");
+        _delay_ms(1000);
     }
     
     return 0;
