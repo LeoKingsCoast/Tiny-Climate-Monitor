@@ -59,6 +59,7 @@ int main() {
     timer_init();
     dht11_init();
 
+    Dht11Result result = DHT11_IDLE;
     int8_t temp = 0;
     uint8_t hum = 0;
     char temp_str[3];
@@ -72,7 +73,7 @@ int main() {
 
         dht11_read_start();
         while (dht11_get_state() == DHT11_RUNNING);
-        dht11_get_result(&temp, &hum);
+        result = dht11_get_result(&temp, &hum);
 
         itoa(temp, temp_str, 10);
         utoa(hum, hum_str, 10);
@@ -85,7 +86,12 @@ int main() {
         lcd_print("Hum:  ");
         lcd_print(hum_str);
         lcd_print(" %");
-        _delay_ms(1000);
+
+        if (result == DHT11_FAIL) {
+            lcd_set_cursor(1, 13);
+            lcd_print("!!!");
+        }
+        _delay_ms(10000);
     }
     
     return 0;

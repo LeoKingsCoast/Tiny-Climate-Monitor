@@ -22,13 +22,16 @@ static int8_t humidity = 0;
 #define DHT_DATA_TIME_THRESHOLD_US 50
 
 typedef enum {
-    DHT_ST_WAIT_ACK,
-    DHT_ST_WAIT_ACK_END,
-    DHT_ST_WAIT_DATA,
-    DHT_ST_TRANSMIT_BIT,
-    DHT_ST_DATA_BIT,
-    DHT_ST_END,
-    DHT_ST_ERR,
+    // First, the MCU pulls down for 18ms and then up. MCU: L~~~~~H (≈80us)
+    DHT_ST_WAIT_ACK,      // MCU:  H~~~~~L (≈80us)     -> wait for sensor response
+    DHT_ST_WAIT_ACK_END,  // DHT:  L~~~~~~~~H (≈80us)  -> start of response
+    DHT_ST_WAIT_DATA,     // DHT:  H~~~~~~~~L (≈80us)  -> wait for the data
+    // Loop start
+    DHT_ST_TRANSMIT_BIT,  // DHT:  L~~~~H (50us)       -> data preamble
+    DHT_ST_DATA_BIT,      // DHT:  H~~L (≈26us => 0) or H~~~~~~~L (≈70us => 1)
+    // Loop end
+    DHT_ST_END,           // DHT:  L~~~~H (50us) then bus released -> H (idle)
+    DHT_ST_ERR,           // timeout or invalid pulse width
 } Dht11State;
 
 static void dht11_expect_high() {
@@ -50,6 +53,8 @@ static Dht11State dht11_response() {
     static Dht11State curr_state = DHT_ST_WAIT_ACK;
     static uint8_t data_count = 0;
 
+    // We do bit-shifting in the vector form of the data, and use the struct
+    // form to read it afterwards
     static union dht11_data {
         struct dht11_data_struct {
             int hum_int: 8;
@@ -86,6 +91,7 @@ static Dht11State dht11_response() {
             break;
 
         case DHT_ST_DATA_BIT:
+            // Fill out the data bit by bit as it arrives
             data.bytes[data_count / 8] <<= 1;
             if (last_interval > DHT_DATA_TIME_THRESHOLD_US) {
                 data.bytes[data_count / 8] |= 1;
@@ -96,11 +102,13 @@ static Dht11State dht11_response() {
 
             if(data_count >= DHT_MAX_DATA_BITS) {
                 data_count = 0;
+                // Verify checksum: Last 8 bits must be the sum of the 32 previous ones
+                // The 0xFF prevents the result (uint8_t) from being promoted to int on overflow
                 if (data.bytes[4] == ((data.bytes[0] + data.bytes[1] + data.bytes[2] + data.bytes[3]) & 0xFF)) {
                     curr_state = DHT_ST_END;
                     temperature = data.data.temp_int;
                     humidity = data.data.hum_int;
-                } else {
+                } else { // Checksum failed
                     curr_state = DHT_ST_ERR;
                 }
                 break;
@@ -157,6 +165,9 @@ void dht11_read_start() {
 
 Dht11Result dht11_get_result(int8_t* temp, uint8_t* hum) {
     Dht11Result read_result = result;
+
+    *temp = 0;
+    *hum = 0;
 
     switch (read_result) {
     case DHT11_SUCCESS:
