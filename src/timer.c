@@ -1,13 +1,3 @@
-/***************************************************************************
- *
- * @file timer.c
- * @brief Defines functions for timer usage with the Attiny202.
- *
- * @author Leonardo Costa
- * @date 2025-09-14
- *
- **************************************************************************/
-
 #include <avr/io.h>
 #include <avr/interrupt.h>
 #include <stdint.h>
@@ -48,13 +38,13 @@ uint32_t timer_millis() {
     return msec;
 }
 
-// uint32_t timer_usec() {
-//     return (TCB0_CNT / 16) + 1000 * msec;
-// }
+uint32_t timer_usec() {
+    return (TCB0_CNT / 16) + 1000 * msec;
+}
 
 uint32_t timer_get_and_reset_usec() {
     // Peripheral Clock is 16MHz, so each count is 1/16 us
-    uint32_t value = (TCB0_CNT / 16) + 1000 * msec;
+    uint32_t value = timer_usec();
     msec = 0;
     TCB0_CNT = 0;
 

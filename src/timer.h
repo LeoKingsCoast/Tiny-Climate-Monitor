@@ -1,3 +1,13 @@
+/***************************************************************************
+ *
+ * @file timer.h
+ * @brief Defines functions for timer usage with the Attiny202.
+ *
+ * @author Leonardo Costa
+ * @date 2025-09-14
+ *
+ **************************************************************************/
+
 #include <stdint.h>
 
 /**
@@ -7,7 +17,14 @@
  */
 void timer_init();
 
+/**
+ * @brief Enables the timer and starts the counting
+ */
 void timer_enable();
+
+/**
+ * @brief Disables the timer, stopping the counting
+ */
 void timer_disable();
 
 /**
@@ -20,8 +37,17 @@ void timer_reset();
  */
 uint16_t timer_get_value();
 
+/**
+ * @return The number of milliseconds passed since timer_enable or the last
+ *         timer reset
+ */
 uint32_t timer_millis();
-// uint32_t timer_usec();
+
+/**
+ * @return The number of microseconds passed since timer_enable or the last
+ *         timer reset
+ */
+uint32_t timer_usec();
 
 /**
  * @brief Read the current time in microseconds and reset the counter immediately
@@ -29,4 +55,3 @@ uint32_t timer_millis();
  * @return Current time in microseconds
  */
 uint32_t timer_get_and_reset_usec();
-
