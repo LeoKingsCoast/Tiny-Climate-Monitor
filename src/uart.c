@@ -1,18 +1,3 @@
-/***************************************************************************
- *
- * @file uart.c
- * @brief Defines functions for UART usage with the Attiny202.
- *
- * The UART pins for the Attiny202 are fixed at:
- *
- * - PA6 (pin 2): TxD
- * - PA7 (pin 3): RxD
- *
- * @author Leonardo Costa
- * @date 2025-07-25
- *
- **************************************************************************/
-
 #include <stdint.h>
 
 #include <avr/io.h>
