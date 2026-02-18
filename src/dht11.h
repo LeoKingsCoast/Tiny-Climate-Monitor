@@ -2,6 +2,9 @@
  * @file
  * @brief Provide functions for controlling the DHT11 temperature and humidity 
  * sensor connected to the Attiny202 microcontroller, in the 7th pin (PA3).
+ * Due to the limited program memory of the Attiny202, only the integer portion
+ * of the temperature and humidity values is used, to avoid dealing with floating
+ * point.
  *
  * The datasheet used as a base for this library can be found at:
  * - https://www.mouser.com/datasheet/2/758/DHT11-Technical-Data-Sheet-Translated-Version-1143054.pdf
