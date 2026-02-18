@@ -81,7 +81,7 @@ int main() {
         lcd_set_cursor(0, 0);
         lcd_print("Temp: ");
         lcd_print(temp_str);
-        lcd_print((char[]) { 0xDF, 'C', '\0' });
+        lcd_print("\xDF""C"); // 0xDF on the LCD prints a character that looks like 'º'
         lcd_set_cursor(1, 0);
         lcd_print("Hum:  ");
         lcd_print(hum_str);
