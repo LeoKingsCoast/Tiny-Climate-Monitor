@@ -69,8 +69,17 @@ int main() {
 
     timer_enable();
 
-    while (1) {
 
+    lcd_set_cursor(0, 0);
+    lcd_print("Environment");
+    lcd_set_cursor(1, 0);
+    lcd_print("Monitor");
+
+    _delay_ms(2000);
+    lcd_clear();
+    _delay_ms(1000);
+
+    while (1) {
         dht11_read_start();
         while (dht11_get_state() == DHT11_RUNNING);
         result = dht11_get_result(&temp, &hum);
