@@ -146,3 +146,8 @@ void lcd_print(const char* s) {
     while(*s != '\0')
         lcd_send(*s++, true);
 }
+
+void lcd_clear() {
+    lcd_send(0x01, false); // 0000'0001: Clear the display
+    _delay_us(2000);   // Clear takes a long time
+}

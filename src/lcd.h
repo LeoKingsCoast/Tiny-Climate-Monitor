@@ -28,3 +28,8 @@ void lcd_set_cursor(uint8_t line, uint8_t col);
  * @brief Print a null-terminated string to the LCD display
  */
 void lcd_print(const char* s);
+
+/**
+ * @brief Clear the display
+ */
+void lcd_clear();
