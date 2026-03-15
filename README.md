@@ -22,7 +22,7 @@ Hardware dependencies:
 
 ## Run the Project
 
-Before building and running, you must assemble the circuit. Refer to the diagram at the beginning of `main.c` for assembling the project.
+Before building and running, you must assemble the circuit. Refer to the [schematic diagram](#schematic) to assemble the project.
 
 You will also need a JTAGv2 to UPDI Bridge to flash the program into the Attiny202. You can [build one using an Arduino](https://github.com/ElTangas/jtag2updi) or use another UPDI programmer. You can obtain a list of the programmers supported by AVRDUDE by running `avrdude -c ?`. Alternatively, refer to the [AVRDUDE Documentation](https://avrdudes.github.io/avrdude/) for supported programmers.
 
@@ -52,3 +52,10 @@ To build the project, follow the instructions below:
     ```bash
     make flash TTY=/dev/ttyUSB0
     ```
+
+## Schematic
+
+See below the schematic diagram for the project:
+
+![](assets/schematic.png)
+
